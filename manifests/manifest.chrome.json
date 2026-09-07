@@ -5,7 +5,6 @@
   "description": "A configurable, local website-content filter with a parody block page.",
   "permissions": [
     "webNavigation",
-    "tabs",
     "storage"
   ],
   "host_permissions": [
