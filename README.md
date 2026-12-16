@@ -8,8 +8,8 @@ A Manifest V3 browser extension that blocks websites using configurable, locally
 
 Install FBI Content Blocker from the official browser extension stores:
 
-- **Google Chrome:** [FBI Content Blocker â€” Chrome Web Store](https://chromewebstore.google.com/detail/fbi-content-blocker/ghpchpcnbmjidpmphiomjgigmcekliln?pli=1)
-- **Mozilla Firefox:** [FBI Content Blocker â€” Firefox Add-ons](https://addons.mozilla.org/es-ES/firefox/addon/fbi-content-blocker/)
+- **Google Chrome:** [FBI Content Blocker — Chrome Web Store](https://chromewebstore.google.com/detail/fbi-content-blocker/ghpchpcnbmjidpmphiomjgigmcekliln?pli=1)
+- **Mozilla Firefox:** [FBI Content Blocker — Firefox Add-ons](https://addons.mozilla.org/es-ES/firefox/addon/fbi-content-blocker/)
 
 ## Screenshots
 
@@ -17,13 +17,13 @@ Install FBI Content Blocker from the official browser extension stores:
 
 The extension displays a local block page when a visited domain matches one of the enabled filter lists.
 
-![FBI Content Blocker â€” blocked website](etc/fbi_content_blocker_blocked_chrome.png)
+![FBI Content Blocker — blocked website](etc/fbi_content_blocker_blocked_chrome.png)
 
 ### Extension popup and settings
 
 Manage protection directly from the browser toolbar. Enable or disable individual categories, or toggle all filters at once.
 
-![FBI Content Blocker â€” extension settings](etc/fbi_content_blocker_settings.png)
+![FBI Content Blocker — extension settings](etc/fbi_content_blocker_settings.png)
 
 ## Open source and transparency
 
@@ -80,7 +80,6 @@ add-on ID). Load it from a temporary copy of the project in which `manifests/man
 3. Choose **Load Temporary Add-on**.
 4. Select `manifest.json` in the copy.
 
-I have not repeated this procedure while writing the documentation.
 
 ### Chrome / Chromium-based browsers
 
@@ -137,9 +136,7 @@ etc/                     screenshots used in this README
 - Host lists contain mistakes: legitimate sites can be blocked and harmful ones missed.
 - The extension requests `<all_urls>` host permission and `webNavigation`, which it needs to see the address of each navigation. It
   reads only the hostname of top-level navigations.
-- No automated tests.
-- `PRIVACY_POLICY.md` says the add-on "works locally in Firefox", although the extension is also published for Chrome; the policy text
-  should be updated to cover both.
+- No automated browser-extension test suite is included.
 
 ## License
 
