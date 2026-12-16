@@ -8,8 +8,8 @@ A Manifest V3 browser extension that blocks websites using configurable, locally
 
 Install FBI Content Blocker from the official browser extension stores:
 
-- **Google Chrome:** [FBI Content Blocker — Chrome Web Store](https://chromewebstore.google.com/detail/fbi-content-blocker/ghpchpcnbmjidpmphiomjgigmcekliln?pli=1)
-- **Mozilla Firefox:** [FBI Content Blocker — Firefox Add-ons](https://addons.mozilla.org/es-ES/firefox/addon/fbi-content-blocker/)
+- **Google Chrome:** [FBI Content Blocker â€” Chrome Web Store](https://chromewebstore.google.com/detail/fbi-content-blocker/ghpchpcnbmjidpmphiomjgigmcekliln?pli=1)
+- **Mozilla Firefox:** [FBI Content Blocker â€” Firefox Add-ons](https://addons.mozilla.org/es-ES/firefox/addon/fbi-content-blocker/)
 
 ## Screenshots
 
@@ -17,13 +17,13 @@ Install FBI Content Blocker from the official browser extension stores:
 
 The extension displays a local block page when a visited domain matches one of the enabled filter lists.
 
-![FBI Content Blocker — blocked website](etc/fbi_content_blocker_blocked_chrome.png)
+![FBI Content Blocker â€” blocked website](etc/fbi_content_blocker_blocked_chrome.png)
 
 ### Extension popup and settings
 
 Manage protection directly from the browser toolbar. Enable or disable individual categories, or toggle all filters at once.
 
-![FBI Content Blocker — extension settings](etc/fbi_content_blocker_settings.png)
+![FBI Content Blocker â€” extension settings](etc/fbi_content_blocker_settings.png)
 
 ## Open source and transparency
 
@@ -68,11 +68,19 @@ For the full details, read the [Privacy Policy](PRIVACY_POLICY.md).
 
 ## Install for development
 
+The repository keeps one manifest per browser in `manifests/`. The root `manifest.json` is identical to `manifests/manifest.chrome.json`.
+
 ### Firefox
 
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Choose **Load Temporary Add-on**.
-3. Select this project's `manifest.json`.
+Firefox needs its own manifest (an event-page `background.scripts` entry instead of a service worker, the `tabs` permission, and the
+add-on ID). Load it from a temporary copy of the project in which `manifests/manifest.firefox.json` replaces `manifest.json`:
+
+1. Copy the project folder, then copy `manifests/manifest.firefox.json` over `manifest.json` in the copy.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Choose **Load Temporary Add-on**.
+4. Select `manifest.json` in the copy.
+
+I have not repeated this procedure while writing the documentation.
 
 ### Chrome / Chromium-based browsers
 
@@ -83,7 +91,56 @@ For the full details, read the [Privacy Policy](PRIVACY_POLICY.md).
 
 ## Update the lists
 
-Run the generator with Python 3:
+Run the generator with Python 3 (standard library only, no extra packages):
 
 ```bash
 python3 generate_rules.py
+```
+
+It downloads the five host lists from [StevenBlack/hosts](https://github.com/StevenBlack/hosts), so it needs network access, and
+overwrites `rules/list_*.json`. For each list it:
+
+1. Parses lines of the form `0.0.0.0 domain` or `127.0.0.1 domain` and lowercases the domain.
+2. Removes a leading `www.`.
+3. Removes subdomains already covered by a parent domain in the same list.
+4. For the four category lists, removes every domain already present in the base list.
+
+Because blocking matches a hostname and its parent domains, a listed domain also blocks all of its subdomains.
+
+## How blocking works
+
+`background.js` loads the lists of the enabled categories into a `Set` in memory. On every top-level navigation
+(`webNavigation.onBeforeNavigate`, `frameId === 0`) it strips `www.`, checks the hostname and each of its parent domains against
+the set, and redirects the tab to `fbi/fbi.html?domain=<hostname>` on a match. Sub-frames and requests made by a page (images, scripts,
+ads) are **not** inspected, so the extension blocks whole sites, not individual ad or tracker requests.
+All five categories are enabled by default; changes in the popup are saved to `chrome.storage.local` and reloaded immediately.
+
+## Project structure
+
+```
+manifest.json            Chrome manifest (copy of manifests/manifest.chrome.json)
+manifests/               one manifest per browser
+background.js            blocking engine (service worker / event page)
+categories.js            filter categories and defaults
+disclaimer.js            shared disclaimer text
+fbi/                     block page
+popup/                   toolbar popup (category toggles)
+rules/                   generated domain lists
+generate_rules.py        list generator
+etc/                     screenshots used in this README
+```
+
+## Limitations
+
+- Lists are a snapshot of the upstream hosts files from the last time the generator was run; there is no automatic update.
+- Matching is by domain only: no URL paths, no page-content analysis, and no protection against a site that is not on a list.
+- Host lists contain mistakes: legitimate sites can be blocked and harmful ones missed.
+- The extension requests `<all_urls>` host permission and `webNavigation`, which it needs to see the address of each navigation. It
+  reads only the hostname of top-level navigations.
+- No automated tests.
+- `PRIVACY_POLICY.md` says the add-on "works locally in Firefox", although the extension is also published for Chrome; the policy text
+  should be updated to cover both.
+
+## License
+
+[MIT](LICENSE)
